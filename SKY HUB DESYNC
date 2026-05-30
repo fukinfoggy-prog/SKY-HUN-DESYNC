@@ -1,0 +1,109 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+
+local player = Players.LocalPlayer
+
+-- GUI MAIN
+local gui = Instance.new("ScreenGui", CoreGui)
+gui.Name = "SkyHub_Desync"
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 280, 0, 170)
+main.Position = UDim2.new(0.5, -140, 0.4, 0)
+main.BackgroundColor3 = Color3.fromRGB(0, 50, 60)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+-- TITLE
+local title = Instance.new("TextLabel", main)
+title.Text = "SKY HUB DESYNC"
+title.Size = UDim2.new(0, 180, 0, 30)
+title.Position = UDim2.new(0, 15, 0, 8)
+title.TextColor3 = Color3.fromRGB(0, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.BackgroundTransparency = 1
+
+-- DISCORD
+local discord = Instance.new("TextLabel", main)
+discord.Text = "discord.gg/skyhub"
+discord.Size = UDim2.new(0, 150, 0, 15)
+discord.Position = UDim2.new(0, 15, 0, 33)
+discord.TextColor3 = Color3.fromRGB(0, 200, 200)
+discord.Font = Enum.Font.Gotham
+discord.TextSize = 10
+discord.TextXAlignment = Enum.TextXAlignment.Left
+discord.BackgroundTransparency = 1
+
+-- CLOSE BUTTON
+local close = Instance.new("TextButton", main)
+close.Size = UDim2.new(0, 28, 0, 28)
+close.Position = UDim2.new(1, -38, 0, 10)
+close.BackgroundColor3 = Color3.fromRGB(0, 70, 80)
+close.Text = "×"
+close.TextColor3 = Color3.fromRGB(0, 255, 255)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 18
+Instance.new("UICorner", close)
+close.MouseButton1Click:Connect(function() gui:Destroy() end)
+
+-- STATUS
+local status = Instance.new("TextLabel", main)
+status.Text = "Inactive"
+status.Size = UDim2.new(0, 100, 0, 25)
+status.Position = UDim2.new(0, 15, 0, 55)
+status.TextColor3 = Color3.fromRGB(0, 180, 180)
+status.Font = Enum.Font.Gotham
+status.TextSize = 14
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.BackgroundTransparency = 1
+
+-- BUTTON MAKER
+local function makeBtn(text, y)
+    local btn = Instance.new("TextButton", main)
+    btn.Size = UDim2.new(0.9, 0, 0, 42)
+    btn.Position = UDim2.new(0.05, 0, 0, y)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 60, 70)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(0, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 13
+    Instance.new("UICorner", btn)
+    return btn
+end
+
+local desyncBtn = makeBtn("ACTIVATE", 90)
+
+-- MAIN TOGGLE
+local desyncEnabled = false
+
+desyncBtn.MouseButton1Click:Connect(function()
+    desyncEnabled = not desyncEnabled
+    
+    if desyncEnabled then
+        -- ENABLE DESYNC
+        pcall(function()
+            if raknet then raknet.desync(true) end
+            local character = player.Character
+            if character and character:FindFirstChild("Humanoid") then
+                character.Humanoid.Health = 0 -- Resets character
+                task.wait(0.5)
+            end
+        end)
+        desyncBtn.Text = "DEACTIVATE"
+        status.Text = "Active"
+        status.TextColor3 = Color3.fromRGB(0, 255, 255)
+    else
+        -- DISABLE DESYNC
+        pcall(function()
+            if raknet then raknet.desync(false) end
+        end)
+        desyncBtn.Text = "ACTIVATE"
+        status.Text = "Inactive"
+        status.TextColor3 = Color3.fromRGB(0, 180, 180)
+    end
+end)
